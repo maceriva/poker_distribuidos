@@ -20,15 +20,20 @@ public class Evaluador_de_manos {
 				List<Carta> cinco = new ArrayList<>(siete);
 				cinco.remove(j);
 				cinco.remove(i);
-				mejor = Math.max(mejor, evaular(cinco));       //me quedo con la mejor puntuación
+				mejor = Math.max(mejor, evaluar(cinco));       //me quedo con la mejor puntuación
 			}
 		}
 		return mejor;
 	}
 	
 	public static String nombre(int puntuacion) {
+		if(puntuacion == 8 * BASE + 14 * 15 * 15 * 15 *15) {
+			return "Escalera real";
+		}
 		return categorias[puntuacion/BASE];
 	}
+	
+	
 	
 	//devuelve la puntuación de 5 cartas
 	public static int evaluar(List<Carta> cinco) {
@@ -72,7 +77,7 @@ public class Evaluador_de_manos {
 		else if(primera == 3 && segunda == 2) categoria = 6;    //full house
 		else if(color) categoria = 5;                           //color
 		else if(cartaAlta > 0) categoria = 4;                   //escalera
-		else if(primra == 3) categoria = 3;                     //trío
+		else if(primera == 3) categoria = 3;                     //trío
 		else if(primera == 2 && segunda == 2) categoria = 2;    //doble pareja
 		else if(primera == 2) categoria = 1;                    //pareja
 		else categoria = 0;                                     //carta alta (nada)

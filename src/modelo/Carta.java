@@ -1,13 +1,15 @@
 package modelo;
 
+import java.io.Serializable;
+
 //una carta de la baraja francesa cuyo valor va del 2 al 14 y el palo
-public class Carta {
+public class Carta implements Serializable{
 	//nº de versión de la clase para la serialización, esto es de la practica1
 	private static final long serialVersion = 1L;
 	
 	//Palos: 0=picas, 1=corazones, 2=diamantes, 3=tréboles
 	public static final String[] PALOS = {"♠", "♥", "♦", "♣"};
-	private static final String[] NOMBRES = {"", "", "2", "3", "4", "5", "7", "8", "9", "10", "J", "Q", "K", "A"};
+	private static final String[] NOMBRES = {"", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"};
 	private final int valor;
 	private final int palo;
 	
