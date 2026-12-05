@@ -5,7 +5,7 @@ import java.io.Serializable;
 //una carta de la baraja francesa cuyo valor va del 2 al 14 y el palo
 public class Carta implements Serializable{
 	//nº de versión de la clase para la serialización, esto es de la practica1
-	private static final long serialVersion = 1L;
+	private static final long serialVersionUID = 1L;
 	
 	//Palos: 0=picas, 1=corazones, 2=diamantes, 3=tréboles
 	public static final String[] PALOS = {"♠", "♥", "♦", "♣"};
