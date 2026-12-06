@@ -45,6 +45,129 @@ public class Panel_de_la_mesa extends JPanel{
 	}
 	
 	
+	//métodos que son partes de la mesa
+	private void dibujarTapete(Graphics2D g, int w, int h) {
+		int mx = 60, my = 70; //márgenes
+		//Borde de madera
+		g.setColor(madera);
+		g.fillRoundRect(mx-18, my-18, w-2*mx+36, h-2*my+36, h-2*my+36, h-2*my+36);
+		//Tapete verde con degradado (un pco más claro en el centro)
+		RadialGradientPaint degradado = new RadialGradientPaint(
+				new Point(w/2, h/2), w/2f, new float[] {0f, 1f}, new Color[] {tapete, tapeteOscuro});
+		g.setPaint(degradado);
+		g.fillRoundRect(mx, my, w-2*mx, h-2*my,h-2*my,h-2*my);
+		
+		g.setColor(new Color(255,255,255,40));
+		g.setStroke(new BasicStroke(2));
+		g.drawRoundRect(mx+25, my+25, w-2*mx-50, h-2*my-50, h-2*my-50, h-2*my-50)
+	}
+	
+	//las 5 cartas del centro, huecos vacíos = contorno
+	private void dibujarComunes(Graphics2D g, int cx, int cy) {
+		int separacion = 8;
+		int total = 5 *anchoCarta + 4 *separacion;
+		int x = cx - total/2, y=cy-altoCarta/2;
+		for(int i = 0; i < 5; i++) {
+			int xi = x+i*(anchoCarta + separacion);
+			if(i < estado.comunes.size()) {
+				dibujarCarta(g, estado.comunes.get(i), xi, y);
+			}else {
+				g.setColor(new Color(255,255,255,35));
+				g.setStroke(new BasicStroke(2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] {6,6},0));
+				g.drawRoundRect(xi, y, anchoCarta, altoCarta, 10, 10);
+			}
+		}
+		
+	}
+	
+	//un jugador: sus cartas, una caja con nombre y fichas y su apuesta en el centro
+	private void dibujarJugador(Graphics2D g, EstadoMesa.infoJugador j, boolean soyYo, int px, int py, int cx, int cy) {
+		boolean esperando = estado.fase.startsWith("ESPERANDO");
+		
+		//posición de las cartas depende de cómo esté sentado en la mesa
+		//si se ven, boca arriba; si sigue en la mano pero no se ven, boca abajo
+		if(!esperando && !(j.retirado && j.cartas == null)) {
+			int caja0;
+			if(py >= cy) {
+				caja0 = py -62 -altoCarta/2;
+			}else {
+				caja0 = py +40;
+			}
+			for(int i = 0; i < 2; i++) {
+				int x = px - anchoCarta - 3 + i * (anchoCarta+6);
+				if(j.cartas != null) {
+					dibujarCarta(g, j.cartas.get(i), x, caja0);
+				}else if(!j.retirado) {
+					dibujarBocaAbajo(g, cx, cy);
+				}
+			}
+		}
+		
+		//caja con el nombre y las fichas
+		int bw = 150, bh = 54;
+		int bx = px - bw / 2, by = py - bh / 2 + 6;
+		g.setColor(caja);
+		g.fillRoundRect(bx, by, bw, bh, 18, 18);
+		if(j.esSuTurno) {                            //borde dorado = le toca hablar
+			g.setColor(dorado);
+			g.setStroke(new BasicStroke());
+			g.drawRoundRect(bx, by, bw, bh, 18, 18);
+		}else if(soyYo) {
+			g.setColor(new Color(120, 180, 255));
+			g.setStroke(new BasicStroke(2));
+			g.drawRoundRect(bx, by, bw, bh, 18, 18);
+		}
+		
+		Color texto;
+		if(j.retirado) {
+			texto = new Color(150, 150, 150);
+		}else {
+			texto = Color.WHITE;
+		}
+		
+		String etiquetaNombre = j.nombre;
+		if(soyYo) {
+			etiquetaNombre = etiquetaNombre + " (tú)";
+		}
+		
+		textoCentrado(g, etiquetaNombre, px, by + 22, new Font("SansSerif", Font.BOLD,15),texto);
+		
+		String abajo;
+		if(j.retirado && !esperando && !estado.fase.equals("FIN MANO")) {
+			if(j.fichas == 0) {
+				abajo = "Sin fichas";
+			}else {
+				abajo = "Retirado";
+			}
+		}else {
+			abajo = j.fichas + " fichas";
+		}
+		
+		Color colorAbajo;
+		if(j.retirado) {
+			colorAbajo = new Color(150,150,150);
+		}else {
+			colorAbajo = dorado;
+		}
+		
+		textoCentrado(g, abajo, px, by + 42, new Font("SansSerif", Font.PLAIN,13),colorAbajo);
+		
+		//apuesta de la fase actual
+		if(j.apuesta > 0) {
+			double distanciaX = (cx - px) * 0.40;
+			double posicionX = px + distanciaX;
+			int ax = (int) posicionX;
+			
+			double distanciaY = (cy - py) * 0.40;
+			double posicionY = py + distanciaY;
+			int ay = (int) posicionY;
+			
+			dibujaFicha(g, ax-10, ay, new Color(200, 50, 50));
+			g.setFont(new Font("SansSerif", Font.BOLD,14));
+			g.setColor(Color.WHITE);
+			g.drawString(String.valueOf(j.apuesta), ax+6, ay+5);
+		}
+	}
 	
 	
 	// --- métodos que crean los elementos peqeuños ---
