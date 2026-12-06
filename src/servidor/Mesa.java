@@ -84,18 +84,47 @@ public class Mesa {
 			}else {
 				mensaje = j.nombre + " iguala " + falta;
 			}
-		}else if(accion.equals("SUBIR")) {
+		}else if(accion.startsWith("SUBIR")) {
 			if(subidaHecha) {
-				mensaje = "Ya se ha subido en esta fase: solo puedes pasar/igualar o retirarte";
+				mensaje = "Ya se ha subido en esta fase: solo puedes pasar/igualar/all-in o retirarte";
 				enviarEstado();
 				return;
 			}
-			apostar(j, apuestaMaxima - j.apuesta + subida);
+			
+			//si por ejemplo llega "SUBIR 150", se sube lo mínimo
+			int cantidad;
+			try {
+				cantidad = Integer.parseInt(accion.substring(5).trim());
+			}catch(NumberFormatException e) {
+				cantidad = subida;
+			}
+			if(cantidad < subida) {
+				cantidad = subida;   //nunca menos del mínimo
+			}
+			apostar(j, apuestaMaxima - j.apuesta + cantidad);  //sino le llega, apostar lo deja
 			subidaHecha = true;
-			for(Jugador otro : jugadores) {    //los demás tienen que volver a hablar
+			for(Jugador otro : jugadores) {   //lo demás vuelven a hablar
 				otro.haActuado = false;
 			}
-			mensaje = j.nombre + " sube " + subida;
+			if(j.fichas == 0) {
+				mensaje = j.nombre + " va all-in";
+			}else {
+				mensaje = j.nombre + " sube " + cantidad;
+			}
+		}else if(accion.equals("ALLIN")) {
+			if(j.fichas == 0) {
+				return;
+			}
+			int antes = apuestaMaxima;
+			int cantidad = j.fichas;
+			apostar(j, cantidad);
+			if(apuestaMaxima > antes) {     //si ha puesto mas que nadie es una subida
+				 subidaHecha = true;
+				 for(Jugador otro : jugadores) {
+					 otro.haActuado = false;
+				 }
+			}
+			mensaje = j.nombre + " va all-in con " + cantidad;
 		}else if(accion.equals("RETIRARSE")) {
 			j.retirado = true;
 			mensaje = j.nombre + " se retira";
@@ -136,6 +165,7 @@ public class Mesa {
 		 for(Jugador j : jugadores) {
 			 j.cartas.clear();
 			 j.apuesta = 0;
+			 j.metido = 0;
 			 j.haActuado = false;
 			 j.retirado = (j.fichas == 0);             //sin fichas = eliminado
 			 if(!j.retirado) {                         //2 cartas a cada uno
@@ -161,6 +191,7 @@ public class Mesa {
 		 int c = Math.min(cantidad, j.fichas);
 		 j.fichas -= c;
 		 j.apuesta += c;
+		 j.metido += c;
 		 bote += c;
 		 if(j.apuesta > apuestaMaxima) apuestaMaxima = j.apuesta;
 	 }
@@ -218,24 +249,77 @@ public class Mesa {
 		 if(puedenApostar() <= 1) siguienteFase();
 	 }
 	 
-	 //método final de la mano, gana la mejor jugada y si hay empate, se reparte el bote
+	 //método final de la mano, se reparte el bote según la partida por capas
+	 //cada capa solo la pueden ganar los que han metido al menos esa cantidad
+	 //asi el que va allin no puede ganar menos fichas de las que le corresponden
+	 
 	 private void ensenarManos() {
-		 int mejor = -1;
-		 List<Jugador> ganadores = new ArrayList<>();
-		 for(Jugador j : jugadores) {
-			 if(j.retirado)continue;
-			 List<Carta> siete = new ArrayList<>(j.cartas);
-			 siete.addAll(comunes);
-			 int p = Evaluador_de_manos.mejorMano(siete);
-			 if(p > mejor) {
-				 mejor = p;
-				 ganadores.clear();
-				 ganadores.add(j);
-			 }else if(p == mejor) {
-				 ganadores.add(j);
+		 //puntuacion de cada jugador que sigue en la mano
+		 int[] puntos = new int[jugadores.size()];
+		 for(int i = 0; i < jugadores.size(); i++) {
+			 Jugador j = jugadores.get(i);
+			 if(j.retirado) {
+				 puntos[i] = -1;
+			 }else {
+				 List<Carta> siete = new ArrayList<>(j.cartas);
+				 siete.addAll(comunes);
+				 puntos[i] = Evaluador_de_manos.mejorMano(siete);
 			 }
 		 }
-		 int parte = bote / ganadores.size();
+		 
+		 mensaje = "";
+		 List<Jugador> ganadores = new ArrayList<>();
+		 while(true) {
+			 //la capa llega hasta lo que ha metido el que menos ha metido
+			 int nivel = Integer.MAX_VALUE;
+			 for(Jugador j : jugadores) {
+				 if(!j.retirado && j.metido > 0 && j.metido < nivel) {
+					 nivel = j.metido;
+				 }
+			 }
+			 if(nivel == Integer.MAX_VALUE) break;    //ya no queda nada que repartir
+			 
+			 //quien gana esta capa (mejor jugada entre los que han llegado aquí)
+			 int mejor = -1;
+			 ganadores.clear();
+			 for(int i = 0; i < jugadores.size(); i++) {
+				 Jugador j = jugadores.get(i);
+				 if(j.retirado || j.metido < nivel) continue;
+				 if(puntos[i] > mejor) {
+					 mejor = puntos[i];
+					 ganadores.clear();
+					 ganadores.add(j);
+				 }else if(puntos[i] == mejor) {
+					 ganadores.add(j);
+				 }
+			 }
+			 
+			 //se juntan la fichas de la capa (tmb retirados)
+			 int capa = 0;
+			 for(Jugador j : jugadores) {
+				 int c = Math.min(j.metido, nivel);
+				 capa += c;
+				 j.metido -= c;
+			 }
+			 repartir(capa, ganadores, mejor);
+		 }
+		 
+		 //los ganadores se llevan lo que sobra
+		 int sobra = 0;
+		 for(Jugador j : jugadores) {
+			 sobra += j.metido;
+			 j.metido = 0;
+		 }
+		 if(sobra > 0) ganadores.get(0).fichas += sobra;
+		 
+		 mensaje += "Pulsa EMPEZAR para otra mano";
+		 terminarMano();
+	 }
+	 
+	 //método que reparte una capa del bote entre los ganadores (si no es exacto,
+	 //el resto para el primero
+	 private void repartir(int capa, List<Jugador> ganadores, int puntos) {
+		 int parte = capa / ganadores.size();
 		 String nombres = "";
 		 for(Jugador g : ganadores) {
 			 g.fichas += parte;
@@ -245,8 +329,8 @@ public class Mesa {
 				 nombres += " y " + g.nombre;
 			 }
 		 }
-		 mensaje = nombres + " gana " + parte + " con " + Evaluador_de_manos.nombre(mejor) + ". Pulsa EMPEZAR para otra mano.";
-		 terminarMano();
+		 ganadores.get(0).fichas += capa % ganadores.size();
+		 mensaje += nombres + " gana " + parte + " con " + Evaluador_de_manos.nombre(puntos) + ". ";
 	 }
 	 
 	 //método que hace ganar al unico que queda

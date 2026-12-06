@@ -15,6 +15,7 @@ public class Jugador {
 	int apuesta = 0;                           //lo que ha apostado en la fase 
 	boolean retirado = false;                  //se ha retirado de esta mano
 	boolean haActuado = false;				   //ya ha hablado en esta fase
+	int metido = 0;                            //todo lo que se ha metido en el bote en esta mano
 	
 	//constructor
 	Jugador(String nombre, ObjectOutputStream out){

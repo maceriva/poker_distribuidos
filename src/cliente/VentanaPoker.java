@@ -14,6 +14,7 @@ import java.awt.RenderingHints;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import javax.swing.JSlider;
 
 import modelo.EstadoMesa;
 
@@ -24,7 +25,9 @@ public class VentanaPoker extends JFrame {
 	private final Panel_de_la_mesa mesa = new Panel_de_la_mesa();
 	private final JButton bEmpezar = crearBoton("Empezar mano", new Color(45, 120, 200));
 	private final JButton bPasar = crearBoton("Pasar", new Color(60, 150, 80));
-	private final JButton bSubir = crearBoton("Subir 20", new Color(220, 140, 40));
+	private final JButton bSubir = crearBoton("Subir", new Color(220, 140, 40));
+	private final JSlider barra = new JSlider(20, 1000, 20);   //si se sube al tope = allin
+	private boolean eraMiTurno = false;  //para poner la barra al mínimo cuando empieza mi turno
 	private final JButton bRetirarse = crearBoton("Retirarse", new Color(190, 60, 60));
 	
 	//el cliente envia las acciones al servidor
@@ -37,12 +40,23 @@ public class VentanaPoker extends JFrame {
 		botones.setBackground(Panel_de_la_mesa.fondo);
 		botones.add(bEmpezar);
 		botones.add(bPasar);
+		botones.add(barra);
 		botones.add(bSubir);
 		botones.add(bRetirarse);
 		
 		bEmpezar.addActionListener(e -> cliente.enviar("EMPEZAR"));  //cada uno envia su accion
 		bPasar.addActionListener(e -> cliente.enviar("PASAR"));
-		bSubir.addActionListener(e -> cliente.enviar("SUBIR"));
+		bSubir.addActionListener(e -> {
+			if(barra.getValue() == barra.getMaximum()) {
+				cliente.enviar("ALLIN");   //todas mis fichas si la barra la pongo a tope
+			}else {
+				cliente.enviar("SUBIR " + barra.getValue());
+			}
+		});
+		//cuandoo se mueve la barra se cambia el texto del boton
+		barra.setPreferredSize(new Dimension(220, 42));
+		barra.setBackground(Panel_de_la_mesa.fondo);
+		barra.addChangeListener(e -> textoSubir());
 		bRetirarse.addActionListener(e -> cliente.enviar("RETIRARSE"));
 		
 		add(mesa, BorderLayout.CENTER);
@@ -63,6 +77,7 @@ public class VentanaPoker extends JFrame {
 			bEmpezar.setEnabled(false);
 			bPasar.setEnabled(false);
 			bSubir.setEnabled(false);
+			barra.setEnabled(false);
 			bRetirarse.setEnabled(false);
 			return;
 		}
@@ -70,12 +85,40 @@ public class VentanaPoker extends JFrame {
 		boolean sePuedeEmpezar = e.fase.equals("ESPERANDO...") || e.fase.equals("FIN MANO");
 		bEmpezar.setEnabled(sePuedeEmpezar && e.jugadores.size() >= 2);
 		bPasar.setEnabled(miTurno);
-		bSubir.setEnabled(miTurno && e.puedoSubir);
+		int misFichas = e.jugadores.get(e.miPosicion).fichas;
+		int maximo = misFichas - e.paraIgualar;   //lo max que puedo poner ademas de igualar
+		boolean puedoPonerMas = miTurno && maximo > 0;
+		if(puedoPonerMas) {
+			int minimo;
+			if(e.puedoSubir) {
+				minimo = Math.min(20, maximo); //min 20 o all in si no llega
+			}else {
+				minimo = maximo;     //solo queda all in
+			}
+			barra.setMaximum(maximo);
+			barra.setMinimum(minimo);
+			if(!eraMiTurno) {
+				barra.setValue(minimo);  //la barra tiene se reinicia cuando me toca
+			}
+		}
+		barra.setEnabled(puedoPonerMas);
+		bSubir.setEnabled(puedoPonerMas);
+		eraMiTurno = miTurno;
+		textoSubir();
 		bRetirarse.setEnabled(miTurno);
 		if(e.paraIgualar == 0) {
 			bPasar.setText("Pasar");
 		}else {
 			bPasar.setText("Igualar " + e.paraIgualar);  //cambia segun lo que falte
+		}
+	}
+	
+	//el boton dice lo que subes o all in si la barra esta a tope
+	private void textoSubir() {
+		if(barra.getValue() == barra.getMaximum()) {
+			bSubir.setText("All-in");
+		}else {
+			bSubir.setText("Subir " + barra.getValue());
 		}
 	}
 	
