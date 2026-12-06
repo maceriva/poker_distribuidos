@@ -1,0 +1,154 @@
+package cliente;
+
+import java.awt.*;
+import javax.swing.JPanel;
+import java.util.List;
+
+import modelo.Carta;
+import modelo.EstadoMesa;
+
+
+//Aquí irá el panel de la mesa
+//se dibuja todo lo que se ve de la partida a partir del último EstadoMesa recibido
+//el tapete, las cartas comunes, el bote y los jugadores sentados alrededor
+//Cada vez que llega un estado nuevo se llama a setEstado() y se vuelve a dibujar con repaint()
+public class Panel_de_la_mesa extends JPanel{
+	
+	//Colores de la interfaz
+	static final Color fondo = new Color(18, 24, 33);
+	static final Color tapete = new Color(21, 112, 66);
+	static final Color tapeteOscuro = new Color(10, 70, 40);
+	static final Color madera = new Color(95, 55, 30);
+	static final Color dorado = new Color(240, 190, 70);
+	static final Color caja = new Color(0, 0, 0, 150);    //negro semitransparente
+	
+	//Tamaño de las cartas
+	static final int anchoCarta = 58;
+	static final int altoCarta = 84;
+	
+	private EstadoMesa estado;    //lo ultimo que ha mandado el servidor
+	
+	//constructor
+	public Panel_de_la_mesa() {
+		setBackground(fondo);
+		setPreferredSize(new Dimension(1000, 640));
+	}
+	
+	//se llama desde la ventana cada vez que llega un nuevo estado
+	public void setEstado(EstadoMesa estado) {
+		this.estado = estado;
+		repaint();    
+	}
+	
+	protected void paintComponent(Graphics graf) {
+		super.paintComponent(graf);
+	}
+	
+	
+	
+	
+	// --- métodos que crean los elementos peqeuños ---
+	//mayor fuente de conocimeinto para crear los elementos = Youtube
+	
+	//carta de fondo blanco con el valor arriba izq y el palo en grande
+	static void dibujarCarta(Graphics2D g, Carta c, int x, int y) {
+		g.setColor(new Color(0, 0, 0, 70));
+		g.fillRoundRect(x+3, y+3, anchoCarta, altoCarta, 10, 10);
+		g.setColor(Color.WHITE);
+		g.fillRoundRect(x, y, anchoCarta, altoCarta, 10, 10);
+		g.setColor(new Color(200, 200, 200));
+		g.setStroke(new BasicStroke(1));
+		g.drawRoundRect(x, y, anchoCarta, altoCarta, 10, 10);
+		
+		Color color;
+		if(c.esRoja()) {
+			color = new Color(200, 30, 40);
+		}else {
+			color = new Color(25, 25, 25);
+		}
+		g.setColor(color);
+		g.setFont(new Font("SansSerif", Font.BOLD, 16));
+		g.drawString(c.getNombreValor(), x+6, y+19);
+		g.setFont(new Font("SansSerif", Font.PLAIN, 14));
+		g.drawString(c.getSimboloPalo(), x+6, y+35);
+		textoCentrado(g, c.getSimboloPalo(), x+anchoCarta/2+4, y+altoCarta/2+20, new Font("SansSerif", Font.PLAIN, 34), color);
+	}
+	
+	//método que escribe un texto centrado horizontalmente en x
+	static void textoCentrado(Graphics2D g, String texto, int x, int y, Font fuente, Color color) {
+		g.setFont(fuente);
+		g.setColor(color);
+		int ancho = g.getFontMetrics().stringWidth(texto);
+		g.drawString(texto, x-ancho/2, y);
+	}
+	
+	//método que dibuja una carta boca abajo -> azul con un rombo
+	static void dibujarBocaAbajo(Graphics2D g, int x, int y) {
+		g.setColor(new Color(0, 0, 0, 70));
+		g.fillRoundRect(x+3, y+3, anchoCarta, altoCarta, 10, 10);
+		g.setColor(new Color(35, 60, 140));
+		g.fillRoundRect(x, y, anchoCarta, altoCarta, 10, 10);
+		g.setColor(Color.WHITE);
+		g.setStroke(new BasicStroke(2));
+		g.drawRoundRect(x+4, y+4, anchoCarta-8, altoCarta-8, 8, 8);
+		Polygon rombo = new Polygon(
+				new int[] {x+anchoCarta/2, x+anchoCarta-14, x+anchoCarta/2, x+14},
+				new int[] {y+16, y+altoCarta/2, y+altoCarta-16, y+altoCarta/2}, 4);
+		g.setColor(new Color(90, 120, 210));
+		g.fillPolygon(rombo);
+	}
+	
+	//método que dibuja la ficha de póker
+	static void dibujarFicha(Graphics2D g, int x, int y, Color color) {
+		int r = 11;
+		g.setColor(color);
+		g.fillOval(x-r, y-r, 2*r, 2*r);
+		g.setColor(Color.WHITE);
+		g.setStroke(new BasicStroke(3, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[] {4,4}, 0));
+		g.drawOval(x-r+2, y-r+2, 2*r-4, 2*r-4);
+	}
+	
+	//método que dibuja los mensajes
+	private void dibujarMensaje(Graphics2D g, String mensaje, int cx, int y) {
+		if(mensaje == null) return;
+		g.setFont(new Font("SansSerif", Font.BOLD, 15));
+		int ancho = g.getFontMetrics().stringWidth(mensaje) + 40;
+		g.setColor(new Color(0, 0, 0, 170));
+		g.fillRoundRect(cx-ancho/2, y-20, ancho, 32, 16, 16);
+		textoCentrado(g, mensaje, cx, y+1, g.getFont(), Color.WHITE);
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+}
