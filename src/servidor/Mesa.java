@@ -18,6 +18,8 @@ public class Mesa {
 	static final int ciegaP = 10;
 	static final int ciegaG = 20;
 	static final int subida = 20;
+	static final int tiempoTurno = 40; //seg que tiene cada jugador para hablar
+	int segundos = 0;  //lo que le queda al jugador que tiene el turno
 	
 	List<Jugador> jugadores = new ArrayList<>();
 	Baraja baraja;
@@ -105,6 +107,25 @@ public class Mesa {
 		enviarEstado();
 	}
 	
+	//método de tiempo que tiene un turno
+	//lo llama el servidor una vez por segundo
+	public synchronized void pasaElTiempo() {
+		if(turno == -1 || fase.equals("ESPERANDO...") || fase.equals("FIN MANO")) return;
+		segundos--;
+		if(segundos <= 0) {
+			Jugador j = jugadores.get(turno);
+			if(apuestaMaxima - j.apuesta == 0) {
+				mensaje = j.nombre + " se ha quedado sin tiempo y pasa";
+			}else {
+				j.retirado = true;
+				mensaje = j.nombre + " se ha quedado sin tiempo y se retira";
+			}
+			j.haActuado = true;
+			siguienteTurno();
+		}
+		enviarEstado();  //así todos ven la cuenta atrás
+	}
+	
 	
 	// ----- [MÉTODOS DE LA MANO] ------
 	 private void nuevaMano() {
@@ -131,6 +152,7 @@ public class Mesa {
 		 subidaHecha = false;
 		 fase = "PREFLOP";
 		 turno = siguienteActivo(grande);  //empieza a hablar el de después de la ciega grande
+		 segundos = tiempoTurno;
 		 mensaje = "Nueva mano. Ciegas: " + jugadores.get(pequena).nombre + " (10) y " + jugadores.get(grande).nombre + " (20)";
 	 }
 	 
@@ -154,6 +176,7 @@ public class Mesa {
 			 return;
 		 }
 		 turno = siguienteActivo(turno);
+		 segundos = tiempoTurno;
 	 }
 	 
 	 //método que acaba la fase de apuesta cuando todos han apostado o hablado
@@ -190,6 +213,7 @@ public class Mesa {
 			 return;
 		 }
 		 turno = siguienteActivo(dealer);
+		 segundos = tiempoTurno;
 		 //si como mucho queda uno que pueda apostar (el resto all-in), no hay apuesta -> siguiente fase
 		 if(puedenApostar() <= 1) siguienteFase();
 	 }
@@ -317,6 +341,7 @@ public class Mesa {
 			 estado.miPosicion = i;
 			 estado.paraIgualar = apuestaMaxima - yo.apuesta;
 			 estado.puedoSubir = !subidaHecha;
+			 estado.segundos = segundos;
 			 try {
 				 yo.out.reset();   //olvidar lo enviado antes (sino llegarían datos viejos)
 				 yo.out.writeObject(estado);

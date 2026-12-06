@@ -30,5 +30,6 @@ public class EstadoMesa implements Serializable{
 	public int miPosicion;        //qué jugador de la lista soy yo
 	public int paraIgualar;       //cúanto me falta para igualar la apuesta más alta
 	public boolean puedoSubir;    //es false si ya he subido en la fase
+	public int segundos;          //timepo que le queda al que tiene el turno
 
 }

@@ -151,6 +151,7 @@ public class Panel_de_la_mesa extends JPanel{
 			g.setColor(dorado);
 			g.setStroke(new BasicStroke(3));
 			g.drawRoundRect(bx, by, bw, bh, 18, 18);
+			dibujarReloj(g, bx+bw, by, estado.segundos);  //una cuenta atrás en la esquina
 		}else if(soyYo) {
 			g.setColor(new Color(120, 180, 255));
 			g.setStroke(new BasicStroke(2));
@@ -268,6 +269,26 @@ public class Panel_de_la_mesa extends JPanel{
 		g.setColor(Color.WHITE);
 		g.setStroke(new BasicStroke(3, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1, new float[] {4,4}, 0));
 		g.drawOval(x-r+2, y-r+2, 2*r-4, 2*r-4);
+	}
+	
+	//método que dibuja el círculo con los segundos que queda
+	//he puesto también que se ponga en rojo cuando falten 10 segundos
+	private static void dibujarReloj(Graphics2D g, int x, int y, int segundos) {
+		if(segundos <= 0) {
+			return;
+		}
+		Color color;
+		if(segundos <= 10) {
+			color = new Color(200, 50, 50);
+		}else {
+			color = new Color(40, 40, 40);
+		}
+		g.setColor(color);
+		g.fillOval(x-16, y-16, 32, 32);
+		g.setColor(Color.WHITE);
+		g.setStroke(new BasicStroke(2));  //gordura del contorno
+		g.drawOval(x-16, y-16, 32, 32);
+		textoCentrado(g, String.valueOf(segundos), x, y+5, new Font("SansSerif", Font.BOLD, 14), Color.WHITE);
 	}
 	
 	//método que dibuja los mensajes

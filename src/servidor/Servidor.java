@@ -14,6 +14,16 @@ public class Servidor {
 	public static void main(String[] args) {
 		Mesa mesa = new Mesa();
 		ExecutorService pool = Executors.newCachedThreadPool();
+		pool.execute(() -> {   //este es el hilo del reloj, avisa cada segundo a la mesa
+			while(true) {
+				try {
+					Thread.sleep(1000);
+				}catch (InterruptedException e) {  //la excepción puesta salia recomendada con el tabulador
+					return;
+				}
+				mesa.pasaElTiempo();
+			}
+		});
 		try(ServerSocket ss = new ServerSocket(puerto)){
 			System.out.println("Servidor de póker en el puerto " + puerto);
 			while(true) {
