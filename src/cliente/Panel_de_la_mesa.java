@@ -194,18 +194,24 @@ public class Panel_de_la_mesa extends JPanel{
 		
 		//apuesta de la fase actual
 		if(j.apuesta > 0) {
-			double distanciaX = (cx - px) * 0.40;
-			double posicionX = px + distanciaX;
-			int ax = (int) posicionX;
+			int arriba;         
+			if(py >= cy) {
+				arriba = py -62;     //las fichas se colocan encima de las cartas
+			}else {
+				arriba = py + 40 + altoCarta/2;
+			}
 			
-			double distanciaY = (cy - py) * 0.40;
-			double posicionY = py + distanciaY;
-			int ay = (int) posicionY;
+			int alLado;
+			if(px <= cx) {
+				alLado = px + anchoCarta + 25;  //al lado de las cartas
+			}else {
+				alLado = px - anchoCarta - 45;
+			}
 			
-			dibujarFicha(g, ax-10, ay, new Color(200, 50, 50));
+			dibujarFicha(g, alLado-10, arriba, new Color(200, 50, 50));
 			g.setFont(new Font("SansSerif", Font.BOLD,14));
 			g.setColor(Color.WHITE);
-			g.drawString(String.valueOf(j.apuesta), ax+6, ay+5);
+			g.drawString(String.valueOf(j.apuesta), alLado+6, arriba+5);
 		}
 	}
 	
