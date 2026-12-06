@@ -14,7 +14,7 @@ public class Jugador {
 	List<Carta> cartas = new ArrayList<>();
 	int apuesta = 0;                           //lo que ha apostado en la fase 
 	boolean retirado = false;                  //se ha retirado de esta mano
-	boolean actuado = false;				   //ya ha hablado en esta fase
+	boolean haActuado = false;				   //ya ha hablado en esta fase
 	
 	//constructor
 	Jugador(String nombre, ObjectOutputStream out){
