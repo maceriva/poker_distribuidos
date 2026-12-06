@@ -42,6 +42,45 @@ public class Panel_de_la_mesa extends JPanel{
 	
 	protected void paintComponent(Graphics graf) {
 		super.paintComponent(graf);
+		Graphics2D g = (Graphics2D) g0;
+		
+		//esto es para que los bordes redondos y el texto se vea bien en la interfaz
+		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+		
+		int w = getWidth(), h = getHeight();
+		int cx = w/2, cy = h/2;             //ccentro de la mesa
+		
+		dibujarTapete(g, w, h);
+		if(estado == null) {
+			textoCentrado(g, "Conectando...", cx, cy, new Font("SansSerif", Font.BOLD, 22), Color.WHITE);
+			return;
+		}
+		
+		//  cartas comunes, bote y la fase en la que esta la partida
+		dibujarComunes(g, cx, cy-10);
+		if(estado.bote > 0) {
+			dibujarFicha(g, cx-52, cy+66, dorado);
+			g.setFont(new Font("SansSerif", Font.BOLD, 20));
+			g.setColor(Color.WHITE);
+			g.drawString("Bote: " + estado.bote, cx-38, cy+73);
+		}
+		
+		textoCentrado(g, estado.fase, cx, cy - 78, new Font("SansSerif", Font.BOLD,15),new Color(255,255,255,150));
+		
+		
+		//jugadores alrededor de la mesa yo siempre abajo
+		int n = estado.jugadores.size();
+		for(int k = 0; k < n; k++) {
+			int asiento = (k - estado.miPosicion + n) % n;  // 0 = yo, despues en el sentido del reloj
+			double angulo = Math.PI/2+asiento*2*Math.PI/n;   //PI/2 = abajo
+			int px = cx + (int) (Math.cos(angulo) * (w*0.36));
+			int py = cy + (int) (Math.cos(angulo) * (h*0.36));
+			dibujarJugador(g, estado.jugadores.get(k), k == estado.miPosicion, px, py, cx, cy);
+		}
+		
+		//mensaje de lo ultimo que ha pasado (arriba)
+		dibujarMensaje(g, estado.mensaje, cx, 30);
 	}
 	
 	
@@ -59,7 +98,7 @@ public class Panel_de_la_mesa extends JPanel{
 		
 		g.setColor(new Color(255,255,255,40));
 		g.setStroke(new BasicStroke(2));
-		g.drawRoundRect(mx+25, my+25, w-2*mx-50, h-2*my-50, h-2*my-50, h-2*my-50)
+		g.drawRoundRect(mx+25, my+25, w-2*mx-50, h-2*my-50, h-2*my-50, h-2*my-50);
 	}
 	
 	//las 5 cartas del centro, huecos vacíos = contorno
@@ -162,7 +201,7 @@ public class Panel_de_la_mesa extends JPanel{
 			double posicionY = py + distanciaY;
 			int ay = (int) posicionY;
 			
-			dibujaFicha(g, ax-10, ay, new Color(200, 50, 50));
+			dibujarFicha(g, ax-10, ay, new Color(200, 50, 50));
 			g.setFont(new Font("SansSerif", Font.BOLD,14));
 			g.setColor(Color.WHITE);
 			g.drawString(String.valueOf(j.apuesta), ax+6, ay+5);
