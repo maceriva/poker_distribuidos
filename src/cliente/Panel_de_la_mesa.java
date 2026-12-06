@@ -42,7 +42,7 @@ public class Panel_de_la_mesa extends JPanel{
 	
 	protected void paintComponent(Graphics graf) {
 		super.paintComponent(graf);
-		Graphics2D g = (Graphics2D) g0;
+		Graphics2D g = (Graphics2D) graf;
 		
 		//esto es para que los bordes redondos y el texto se vea bien en la interfaz
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -75,7 +75,7 @@ public class Panel_de_la_mesa extends JPanel{
 			int asiento = (k - estado.miPosicion + n) % n;  // 0 = yo, despues en el sentido del reloj
 			double angulo = Math.PI/2+asiento*2*Math.PI/n;   //PI/2 = abajo
 			int px = cx + (int) (Math.cos(angulo) * (w*0.36));
-			int py = cy + (int) (Math.cos(angulo) * (h*0.36));
+			int py = cy + (int) (Math.sin(angulo) * (h*0.36));
 			dibujarJugador(g, estado.jugadores.get(k), k == estado.miPosicion, px, py, cx, cy);
 		}
 		
@@ -137,7 +137,7 @@ public class Panel_de_la_mesa extends JPanel{
 				if(j.cartas != null) {
 					dibujarCarta(g, j.cartas.get(i), x, caja0);
 				}else if(!j.retirado) {
-					dibujarBocaAbajo(g, cx, cy);
+					dibujarBocaAbajo(g, x, caja0);
 				}
 			}
 		}
@@ -149,7 +149,7 @@ public class Panel_de_la_mesa extends JPanel{
 		g.fillRoundRect(bx, by, bw, bh, 18, 18);
 		if(j.esSuTurno) {                            //borde dorado = le toca hablar
 			g.setColor(dorado);
-			g.setStroke(new BasicStroke());
+			g.setStroke(new BasicStroke(3));
 			g.drawRoundRect(bx, by, bw, bh, 18, 18);
 		}else if(soyYo) {
 			g.setColor(new Color(120, 180, 255));
@@ -210,7 +210,7 @@ public class Panel_de_la_mesa extends JPanel{
 	
 	
 	// --- métodos que crean los elementos peqeuños ---
-	//mayor fuente de conocimeinto para crear los elementos = Youtube
+	//mayor fuente de conocimeinto para crear los elementos = Studocu
 	
 	//carta de fondo blanco con el valor arriba izq y el palo en grande
 	static void dibujarCarta(Graphics2D g, Carta c, int x, int y) {
