@@ -92,12 +92,12 @@ public class Cliente {
 				indicadorTurno = "   ";
 			}
 			
-			String etiquetaPropia;
+			String etiquetaPropia = "";
 			if(i == e.miPosicion) {
 				etiquetaPropia = " (tú)";
 			}
 			
-			String etiquetaRetirado;
+			String etiquetaRetirado = "";
 			if(j.retirado) {
 				etiquetaRetirado = " [retirado]";
 			}
@@ -121,7 +121,7 @@ public class Cliente {
 				opcionSubir = ", s = subir 20";
 			}
 			
-			String menu = "TU TURNO -> p = " + accionPrincipal + opcionSubir + ", r = retirarse";
+			String menu = "TU TURNO -> p = " + accionP + opcionSubir + ", r = retirarse";
 			System.out.println(menu);
 		}
 	}
