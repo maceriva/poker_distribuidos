@@ -4,7 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -35,8 +36,9 @@ public class VentanaPoker extends JFrame {
 		super("Póker - " + nombre);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		
-		//panel de botones (abajo)
-		JPanel botones = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 14));
+		//GridLayout hace que todos sean del mismo ancho y se estrechan si cambia la ventana
+		JPanel botones = new JPanel(new GridLayout(1, 0, 14, 0));
+		botones.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));  //margen alrededor
 		botones.setBackground(Panel_de_la_mesa.fondo);
 		botones.add(bEmpezar);
 		botones.add(bPasar);
@@ -63,6 +65,7 @@ public class VentanaPoker extends JFrame {
 		add(botones, BorderLayout.SOUTH);
 		actualizarBotones(null);
 		pack();
+		setMinimumSize(new Dimension(720, 480)); //lo más peqeuño posible que se puede ver para leer bien
 		setLocationRelativeTo(null);   //centrada en la pantalla
 	}
 	

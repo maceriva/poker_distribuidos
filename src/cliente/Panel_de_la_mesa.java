@@ -48,8 +48,14 @@ public class Panel_de_la_mesa extends JPanel{
 		g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 		
-		int w = getWidth(), h = getHeight();
-		int cx = w/2, cy = h/2;             //ccentro de la mesa
+		//como no he encontrado otra manera de reescalar la interfaz
+		//se dibuja comosi midiera 1000x640 y luego se pone al tamaño real
+		double escala = Math.min(getWidth()/1000.0, getHeight()/640.0);
+		g.translate((getWidth()-1000*escala)/2, (getHeight()-640*escala)/2);  //centrado
+		g.scale(escala, escala);
+		
+		int w = 1000, h = 640;
+		int cx = w/2, cy = h/2;
 		
 		dibujarTapete(g, w, h);
 		if(estado == null) {
