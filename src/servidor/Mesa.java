@@ -18,7 +18,7 @@ public class Mesa {
 	static final int ciegaP = 10;
 	static final int ciegaG = 20;
 	static final int subida = 20;
-	static final int tiempoTurno = 40; //seg que tiene cada jugador para hablar
+	public static final int tiempoTurno = 40; //seg que tiene cada jugador para hablar
 	int segundos = 0;  //lo que le queda al jugador que tiene el turno
 	
 	List<Jugador> jugadores = new ArrayList<>();
@@ -343,8 +343,9 @@ public class Mesa {
 		 for(int i = 0; i < jugadores.size(); i++) {
 			 if(puntos[i] == valor) {
 				 if(!nombres.isEmpty()) {
-					 nombres += jugadores.get(i).nombre;
+					 nombres += " y ";
 				 }
+				 nombres += jugadores.get(i).nombre;
 			 }
 		 }
 		 return nombres;
