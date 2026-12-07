@@ -312,9 +312,44 @@ public class Mesa {
 		 }
 		 if(sobra > 0) ganadores.get(0).fichas += sobra;
 		 
-		 mensaje += "Pulsa EMPEZAR para otra mano";
+		 mensaje += "\n" + comparacion(puntos);    //qué jugada ha ganado a cuál
 		 terminarMano();
 	 }
+	 
+	 //método que compara qué jugada ha ganado a quien (la ganadora vs 2ª mejor)
+	 private String comparacion(int[] puntos) {
+		 int mejor = -1;
+		 for(int p : puntos) {
+			 if(p>mejor) mejor = p;
+		 }
+		 int segunda = -1;  //la mejor de las que han perdido
+		 for(int p : puntos) {
+			 if(p < mejor && p > segunda) segunda = p;
+		 }
+		 String texto = Evaluador_de_manos.nombreLargo(mejor) + " (" + quienes(puntos, mejor) + ")";
+		 if(segunda == -1) {
+			 return "Empate: " + texto;  //todos tenían la misma jugada
+		 }
+		 String gana = " gana a ";
+		 if(Evaluador_de_manos.nombreLargo(mejor).equals(Evaluador_de_manos.nombreLargo(segunda))) {
+			 gana = " gana por desempate a ";   //misma jugada, gana por las otras cartas
+		 }
+		 return texto + gana + Evaluador_de_manos.nombreLargo(segunda) + " (" + quienes(puntos, segunda) + ")";
+	 }
+	 
+	 //nombres de los jugadores con esa puntuacion
+	 private String quienes(int[] puntos, int valor) {
+		 String nombres = "";
+		 for(int i = 0; i < jugadores.size(); i++) {
+			 if(puntos[i] == valor) {
+				 if(!nombres.isEmpty()) {
+					 nombres += jugadores.get(i).nombre;
+				 }
+			 }
+		 }
+		 return nombres;
+	 }
+	 
 	 
 	 //método que reparte una capa del bote entre los ganadores (si no es exacto,
 	 //el resto para el primero
@@ -330,7 +365,7 @@ public class Mesa {
 			 }
 		 }
 		 ganadores.get(0).fichas += capa % ganadores.size();
-		 mensaje += nombres + " gana " + parte + " con " + Evaluador_de_manos.nombre(puntos) + ". ";
+		 mensaje += nombres + " gana " + parte + ". ";
 	 }
 	 
 	 //método que hace ganar al unico que queda
@@ -352,7 +387,12 @@ public class Mesa {
 		 if(conFichas() == 1) {
 			 for(Jugador j : jugadores) {
 				 if(j.fichas > 0) {
+					 //cambio la primera linea (quien ganó) pero dejo la 2ª
+					 String[] lineas = mensaje.split("\n");
 					 mensaje = "¡" + j.nombre + " gana la partida!";
+					 if(lineas.length > 1) {
+						 mensaje += "\n" + lineas[1];
+					 }
 				 }
 			 }
 		 }

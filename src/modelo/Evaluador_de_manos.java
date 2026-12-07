@@ -8,6 +8,9 @@ import java.util.List;
 //puntuación = categoría (0 al 8) y después las cartas que desempatan, en base 15
 public class Evaluador_de_manos {
 	public static final String[] categorias= {"Carta alta", "Pareja", "Doble pareja", "Trío", "Escalera", "Color", "Full house", "Póker", "Escalera de color"};
+	//nombres de las cartas para los mensajes
+	private static final String[] singular = {"", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "jota", "reina", "rey", "as"};
+	private static final String[] plural = {"", "", "doses", "treses", "cuatros", "cincos", "seises", "sietes", "ochos", "nueves", "dieces", "jotas", "reinas", "reyes", "ases"}; 
 	
 	//la base se va a usar para los desempates, multiplicar la categoría por 15^5=759375 la pone por delante de todas las demás
 	private static final int BASE = 15*15*15*15*15;
@@ -33,7 +36,22 @@ public class Evaluador_de_manos {
 		return categorias[puntuacion/BASE];
 	}
 	
-	
+	//nombre con detalle: saldrá enla interfaz para decir que mano ha ganado a cual
+	public static String nombreLargo(int puntuacion) {
+		int categoria = puntuacion / BASE;
+		int primera = (puntuacion / (15*15*15*15)) % 15; //1ª carta del desempate
+		int segunda = (puntuacion / (15*15*15)) % 15;   //2ª carta del desempate
+		if(categoria == 0) return "Carta alta (" + singular[primera] + ")";
+		if(categoria == 1) return "Pareja de " + plural[primera];
+		if(categoria == 2) return "Doble pareja de " + plural[primera] + " y " + plural[segunda];
+		if(categoria == 3) return "Trío de " + plural[primera];
+		if(categoria == 4) return "Escalera al " + singular[primera];
+		if(categoria == 5) return "Color al " + singular[primera];
+		if(categoria == 6) return "Full de " + plural[primera] + " y " + plural[segunda];
+		if(categoria == 7) return "Póker de " + plural[primera];
+		if(primera == 14) return "Escalera real";
+		return "Escalera de color al " + singular[primera];
+	}
 	
 	//devuelve la puntuación de 5 cartas
 	public static int evaluar(List<Carta> cinco) {

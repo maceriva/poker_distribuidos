@@ -300,11 +300,19 @@ public class Panel_de_la_mesa extends JPanel{
 	//método que dibuja los mensajes
 	private void dibujarMensaje(Graphics2D g, String mensaje, int cx, int y) {
 		if(mensaje == null) return;
+		String[] lineas = mensaje.split("\n");   //indica que el mensaje puede tener varias lineas
 		g.setFont(new Font("SansSerif", Font.BOLD, 15));
-		int ancho = g.getFontMetrics().stringWidth(mensaje) + 40;
+		int ancho = 0; 
+		for(String linea : lineas) {
+			ancho = Math.max(ancho, g.getFontMetrics().stringWidth(linea));
+		}
+		ancho += 40;
+		int alto = 32 + (lineas.length - 1) * 20;
 		g.setColor(new Color(0, 0, 0, 170));
-		g.fillRoundRect(cx-ancho/2, y-20, ancho, 32, 16, 16);
-		textoCentrado(g, mensaje, cx, y+1, g.getFont(), Color.WHITE);
+		g.fillRoundRect(cx-ancho/2, y-20, ancho, alto, 16, 16);
+		for(int i = 0; i < lineas.length; i++) {
+			textoCentrado(g, lineas[i], cx, y+1 + i*20, g.getFont(), Color.WHITE);
+		}
 	}
 	
 	
