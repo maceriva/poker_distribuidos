@@ -20,6 +20,7 @@ public class Mesa {
 	static final int subida = 20;
 	public static final int tiempoTurno = 40; //seg que tiene cada jugador para hablar
 	int segundos = 0;  //lo que le queda al jugador que tiene el turno
+	int pausa = 0;   //para que se vean las fichas apostadas en cada ronda
 	
 	List<Jugador> jugadores = new ArrayList<>();
 	Baraja baraja;
@@ -139,6 +140,14 @@ public class Mesa {
 	//método de tiempo que tiene un turno
 	//lo llama el servidor una vez por segundo
 	public synchronized void pasaElTiempo() {
+		if(pausa > 0) {
+			pausa--;
+			if(pausa == 0) {
+				siguienteFase();
+				enviarEstado();
+			}
+			return;
+		}
 		if(turno == -1 || fase.equals("ESPERANDO...") || fase.equals("FIN MANO")) return;
 		segundos--;
 		if(segundos <= 0) {
@@ -203,7 +212,12 @@ public class Mesa {
 			 return;
 		 }
 		 if(rondaTerminada()) {
-			 siguienteFase();
+			 if(apuestaMaxima == 0) {
+				 siguienteFase();
+			 }else {
+				 turno = -1;   //no se habla en la pausa
+				 pausa = 2;    //pausa de 2 segundos
+			 }
 			 return;
 		 }
 		 turno = siguienteActivo(turno);
