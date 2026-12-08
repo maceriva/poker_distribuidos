@@ -24,3 +24,6 @@ hs_err_pid*
 replay_pid*
 /bin/
 bin/
+
+# los ejecutables de la entrega sí se suben
+!ejecutables/*.jar
